@@ -122,7 +122,7 @@ const Scene: React.FC<{scene: SceneData; index: number; duration: number}> = ({s
       {n:"03",icon:Download,title:"ملفات قابلة للتحميل",detail:"احفظ MP4 وتقارير الجودة في Artifacts",color:"#22C55E"}
     ];
     visual = <div style={{position:"absolute",top:780*s,left:m,right:m}}>
-      {benefits.map((b,i)=>{const I=b.icon;const shake=frame>12+i*12&&frame<20+i*12?Math.sin(frame*2.8)*3*s:0;return <div key={b.n} style={{...cardStyle,...slide(5+i*12),display:"flex",alignItems:"center",gap:22*s,marginBottom:28*s,transform:`translateX(${shake}px)`,borderColor:`${b.color}66`,...textStyle}}>
+      {benefits.map((b,i)=>{const I=b.icon;const entranceStyle=slide(5+i*12);const shake=frame>12+i*12&&frame<20+i*12?Math.sin(frame*2.8)*3*s:0;return <div key={b.n} style={{...cardStyle,...entranceStyle,display:"flex",alignItems:"center",gap:22*s,marginBottom:28*s,transform:`${entranceStyle.transform} translateX(${shake}px)`,borderColor:`${b.color}66`,...textStyle}}>
         <div style={{fontFamily:theme.fonts.latin,fontSize:38*s,fontWeight:900,color:b.color}}>{b.n}</div>
         <div style={{width:86*s,height:86*s,borderRadius:24*s,background:`${b.color}18`,display:"grid",placeItems:"center"}}><I size={46*s} color={b.color}/></div>
         <div style={{flex:1}}><div style={{fontSize:30*s,fontWeight:900}}>{b.title}</div><div style={{fontSize:21*s,color:theme.colors.muted,marginTop:8*s,lineHeight:1.5}}>{b.detail}</div></div>
@@ -161,7 +161,7 @@ const Scene: React.FC<{scene: SceneData; index: number; duration: number}> = ({s
       {flash>0&&<AbsoluteFill style={{background:"#E0F2FE",opacity:flash,pointerEvents:"none"}}/>}
       <Audio src={staticFile(`audio/scene-${scene.id}.mp3`)} />
       <Sequence from={0}><Audio src={staticFile(index===0||index===3?"audio/impact.wav": "audio/whoosh.wav")} volume={0.23}/></Sequence>
-      <Sequence from={Math.max(0,Math.floor(duration*.18))}><Audio src={staticFile("audio/click.wav")} volume={0.12}/></Sequence>
+      <Sequence from={Math.max(0,Math.floor(duration*.18))}><Audio src={staticFile("audio/pop.wav")} volume={0.12}/></Sequence>
     </AbsoluteFill>
   );
 };
