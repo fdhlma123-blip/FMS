@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring} from "remotion";
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring} from "remotion";
 import {Server, Globe2, MousePointer2, Router, ArrowLeftRight, Database, Zap, MonitorSmartphone} from "lucide-react";
 import {Backdrop} from "../components/Backdrop";
 import {ImpactText} from "../components/ImpactText";
@@ -41,7 +41,7 @@ export const Scene: React.FC<{scene: SceneData; index: number; duration: number}
       <div dir="rtl" style={{position:"absolute",bottom:92*scale,left:margin,right:margin,display:"flex",justifyContent:"space-between",alignItems:"center",fontFamily:theme.fonts.arabic,color:theme.colors.muted,fontSize:20*scale}}>
         <span>FMS • تبسيط التقنية</span><span>{index+1} / 6</span>
       </div>
-      <Audio src={staticFile(`audio/scene-${scene.id}.mp3`)} />
+      <Audio src={staticFile(`audio/scene-${scene.id}.mp3`)} />\n      <Sequence from={5}><Audio src={staticFile(index % 3 === 0 ? "audio/impact.wav" : index % 3 === 1 ? "audio/whoosh.wav" : "audio/click.wav")} volume={0.18} /></Sequence>
     </AbsoluteFill>
   );
 };
