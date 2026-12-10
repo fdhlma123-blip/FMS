@@ -1,0 +1,100 @@
+name: Render FMS Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      aspect_ratio:
+        description: "Video format"
+        required: true
+        type: choice
+        default: "9:16"
+        options:
+          - "9:16"
+          - "16:9"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fms-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      CI: "true"
+      FMS_VOICE: "ar-SA-HamedNeural"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install project dependencies
+        run: npm install
+
+      - name: Install voice dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate Arabic narration and measured scene timings
+        run: python scripts/generate_voice.py
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Render Remotion composition
+        run: |
+          if [ "${{ inputs.aspect_ratio }}" = "16:9" ]; then
+            npx remotion render src/index.ts FMSVideoWide build/raw-video.mp4 --codec h264 --pixel-format yuv420p
+          else
+            npx remotion render src/index.ts FMSVideo build/raw-video.mp4 --codec h264 --pixel-format yuv420p
+          fi
+
+      - name: Validate and prepare final MP4
+        run: |
+          mkdir -p build/delivery
+          ffmpeg -y -i build/raw-video.mp4 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart -an build/delivery/FMS-video.mp4
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=s=x:p=0 build/delivery/FMS-video.mp4 | cut -d x -f 1)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=s=x:p=0 build/delivery/FMS-video.mp4 | cut -d x -f 2)
+          CODEC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 build/delivery/FMS-video.mp4)
+          PIXFMT=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=noprint_wrappers=1:nokey=1 build/delivery/FMS-video.mp4)
+          test -s build/delivery/FMS-video.mp4
+          test "$CODEC" = "h264"
+          test "$PIXFMT" = "yuv420p"
+          if [ "${{ inputs.aspect_ratio }}" = "16:9" ]; then
+            test "$WIDTH" = "1920" && test "$HEIGHT" = "1080"
+          else
+            test "$WIDTH" = "1080" && test "$HEIGHT" = "1920"
+          fi
+          python -c "import json,os; json.dump({'status':'passed','width':int(os.environ['WIDTH']),'height':int(os.environ['HEIGHT']),'codec':os.environ['CODEC'],'pixel_format':os.environ['PIXFMT']},open('build/delivery/qa-report.json','w'),indent=2)" 
+        env:
+          WIDTH: ${{ env.WIDTH }}
+          HEIGHT: ${{ env.HEIGHT }}
+          CODEC: ${{ env.CODEC }}
+          PIXFMT: ${{ env.PIXFMT }}
+
+      - name: Upload MP4 and QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMS-video-${{ inputs.aspect_ratio == '16:9' && 'landscape' || 'vertical' }}
+          path: build/delivery/
+          if-no-files-found: error
+          retention-days: 14
