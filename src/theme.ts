@@ -1,21 +1,21 @@
 export const theme = {
-  name: "Signal / Electric Indigo",
+  name: "Cloud Forge / Cyan Violet",
   colors: {
-    background: "#080B18",
-    surface: "#11182B",
-    surfaceRaised: "#18233B",
-    primary: "#8B7CFF",
-    secondary: "#36D6C5",
-    accent: "#FFB86B",
-    text: "#F5F7FF",
-    muted: "#A8B2CC",
-    danger: "#FF6F91",
-    grid: "rgba(139,124,255,0.13)"
+    background: "#090D16",
+    surface: "#111827",
+    surfaceRaised: "#172235",
+    primary: "#38BDF8",
+    secondary: "#A855F7",
+    success: "#22C55E",
+    text: "#F8FAFC",
+    muted: "#9CAFC4",
+    danger: "#FB7185",
+    grid: "rgba(56,189,248,0.10)"
   },
   fonts: {
-    arabic: "'Cairo', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, sans-serif",
-    latin: "Inter, Arial, sans-serif"
+    arabic: "'IBM Plex Sans Arabic', 'Cairo', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, sans-serif",
+    latin: "'Inter', 'Noto Sans', Arial, sans-serif"
   },
-  radius: 28,
+  radius: 30,
   safeMargin: 72
 } as const;
