@@ -34,7 +34,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -44,7 +43,7 @@ jobs:
       - name: Install system media tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
 
       - name: Install project dependencies
         run: npm install
@@ -56,6 +55,9 @@ jobs:
 
       - name: Generate Arabic narration and measured scene timings
         run: python scripts/generate_voice.py
+
+      - name: Generate original transition sound effects
+        run: python scripts/generate_sfx.py
 
       - name: Type check
         run: npm run typecheck
