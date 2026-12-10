@@ -1,31 +1,33 @@
-# FMS — Arabic Motion Graphics Studio
+# FMS — Arabic Motion Studio
 
-FMS is a cloud-rendered, Arabic-first programmatic video studio. Planning and source edits happen in GitHub; heavy work runs in GitHub Actions. No local rendering setup is required.
+استوديو لإنتاج فيديوهات موشن جرافيك عربية باستخدام Remotion، مع توليد التعليق الصوتي والرندر والتحقق داخل GitHub Actions. لا يتطلب المشروع تثبيت أدوات بناء أو رندر على الهاتف.
 
-## Cloud pipeline
-1. Edit the production data and scene components in `src/`.
-2. Open **Actions → Render FMS Video → Run workflow**.
-3. Select `9:16` or `16:9`, then start the run.
-4. Download the MP4 from the completed run's **Artifacts** section.
+## الفيديو الأول: الرندر السحابي من الهاتف
 
-The workflow installs Node/Python dependencies, generates per-scene Arabic narration with edge-tts, measures actual audio duration with ffprobe, renders Remotion in headless Chromium, post-processes audio/video with FFmpeg, validates the MP4, and uploads the deliverables.
+**العنوان:** كيف تشغّل المهام الثقيلة مجاناً على GitHub Actions من الجوال فقط؟
 
-## Project layout
-- `AGENTS.md` — permanent production rules for coding agents.
-- `src/config.ts` — title, narration, scene data, and CTA.
-- `src/theme.ts` — per-video palette and typography.
-- `src/components/` — reusable motion primitives and visual elements.
-- `src/scenes/` — scene compositions.
-- `scripts/generate_voice.py` — cloud Arabic TTS and duration manifest.
-- `.github/workflows/render-video.yml` — cloud-only render pipeline.
+- المقاس الافتراضي: عمودي 9:16 — 1080×1920.
+- المدة المستهدفة: نحو 35–45 ثانية، وتُحسب مدد المشاهد من ملفات التعليق الصوتي الفعلية.
+- المشاهد: الهوك، مشكلة التشغيل المحلي، خط سير الجوال إلى GitHub Actions، المزايا والحدود، الدعوة للتجربة.
+- الهوية: خلفية #090D16، سماوي #38BDF8، بنفسجي #A855F7، أخضر #22C55E.
+- الصوت: Edge TTS بصوت عربي، مع مؤثرات أصلية مولدة بواسطة FFmpeg وخلفية اصطناعية منخفضة تُخفض أثناء الكلام.
 
-## Current starter
-The repository begins with a fully editable sample explainer. Replace its topic, narration, and scene visual data before production. Each video should receive its own visual direction.
+## تشغيل الرندر من الهاتف
 
-## Requirements
-- GitHub Actions enabled.
-- No API key or local software is required for the starter workflow.
-- edge-tts uses Microsoft's online speech service; availability and voice catalog may change.
+1. افتح تبويب **Actions** في المستودع.
+2. اختر **Render FMS Video**.
+3. اضغط **Run workflow**.
+4. اختر **9:16** ثم شغّل الـ workflow.
+5. بعد اكتمال التشغيل بنجاح، افتح صفحة التشغيل ثم **Artifacts** وحمّل FMS-video-vertical.
 
-## Output
-The workflow artifact contains `FMS-video.mp4` and `qa-report.json`.
+كل عمليات تثبيت Node وPython وFFmpeg وتوليد الصوت والرندر والتحقق تتم على GitHub-hosted runner.
+
+## حدود الاستخدام
+
+GitHub Actions ليس خدمة غير محدودة. تختلف الحصص والفوترة حسب نوع المستودع والخطة ونوع المشغّل. تحقق من إعدادات الاستخدام والفوترة في حسابك قبل الاعتماد على عمليات طويلة أو متكررة. لا يَعِد هذا المشروع بتجاوز حدود GitHub.
+
+## مخرجات الرندر
+
+- FMS-video.mp4: فيديو H.264 بصيغة yuv420p.
+- qa-report.json: تقرير تحقق الأبعاد والترميز والمدة.
+- تحفظ المخرجات كـ Artifact لمدة 14 يوماً.
