@@ -68,15 +68,25 @@ jobs:
             npx remotion render src/index.ts FMSVideo build/raw-video.mp4 --codec h264 --pixel-format yuv420p
           fi
 
-      - name: Validate and prepare final MP4
+      - name: Mix ducked ambient bed and encode final MP4
+        shell: bash
         run: |
           mkdir -p build/delivery
-          ffmpeg -y -i build/raw-video.mp4 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart -an build/delivery/FMS-video.mp4
-          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=s=x:p=0 build/delivery/FMS-video.mp4 | cut -d x -f 1)
-          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=s=x:p=0 build/delivery/FMS-video.mp4 | cut -d x -f 2)
-          CODEC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 build/delivery/FMS-video.mp4)
-          PIXFMT=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=noprint_wrappers=1:nokey=1 build/delivery/FMS-video.mp4)
-          test -s build/delivery/FMS-video.mp4
+          ffmpeg -y -i build/raw-video.mp4 -f lavfi -i "sine=frequency=110:sample_rate=48000" \
+            -filter_complex "[1:a]volume=0.035,lowpass=f=700[bg];[bg][0:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[ducked];[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=2[a]" \
+            -map 0:v:0 -map "[a]" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -movflags +faststart build/delivery/FMS-video.mp4
+
+      - name: Validate MP4 and write QA report
+        shell: bash
+        run: |
+          FILE="build/delivery/FMS-video.mp4"
+          test -s "$FILE"
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=s=x:p=0 "$FILE" | cut -d x -f 1)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=s=x:p=0 "$FILE" | cut -d x -f 2)
+          CODEC=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$FILE")
+          PIXFMT=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=noprint_wrappers=1:nokey=1 "$FILE")
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$FILE")
           test "$CODEC" = "h264"
           test "$PIXFMT" = "yuv420p"
           if [ "${{ inputs.aspect_ratio }}" = "16:9" ]; then
@@ -84,12 +94,20 @@ jobs:
           else
             test "$WIDTH" = "1080" && test "$HEIGHT" = "1920"
           fi
-          python -c "import json,os; json.dump({'status':'passed','width':int(os.environ['WIDTH']),'height':int(os.environ['HEIGHT']),'codec':os.environ['CODEC'],'pixel_format':os.environ['PIXFMT']},open('build/delivery/qa-report.json','w'),indent=2)" 
-        env:
-          WIDTH: ${{ env.WIDTH }}
-          HEIGHT: ${{ env.HEIGHT }}
-          CODEC: ${{ env.CODEC }}
-          PIXFMT: ${{ env.PIXFMT }}
+          WIDTH="$WIDTH" HEIGHT="$HEIGHT" CODEC="$CODEC" PIXFMT="$PIXFMT" DURATION="$DURATION" python - <<'PY'
+          import json, os
+          report = {
+              "status": "passed",
+              "width": int(os.environ["WIDTH"]),
+              "height": int(os.environ["HEIGHT"]),
+              "video_codec": os.environ["CODEC"],
+              "pixel_format": os.environ["PIXFMT"],
+              "duration_seconds": float(os.environ["DURATION"]),
+              "aspect_ratio": "${{ inputs.aspect_ratio }}"
+          }
+          with open("build/delivery/qa-report.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, ensure_ascii=False, indent=2)
+          PY
 
       - name: Upload MP4 and QA report
         uses: actions/upload-artifact@v4
