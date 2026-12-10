@@ -1,0 +1,8 @@
+{
+  "hook": 150,
+  "request": 150,
+  "server": 150,
+  "packets": 150,
+  "response": 150,
+  "outro": 150
+}
