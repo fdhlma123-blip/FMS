@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system media tools
+      - name: Install system media tools and Arabic fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
@@ -56,7 +56,7 @@ jobs:
       - name: Generate Arabic narration and measured scene timings
         run: python scripts/generate_voice.py
 
-      - name: Generate original transition sound effects
+      - name: Generate original transition and impact sound effects
         run: python scripts/generate_sfx.py
 
       - name: Type check
@@ -64,6 +64,7 @@ jobs:
 
       - name: Render Remotion composition
         run: |
+          mkdir -p build
           if [ "${{ inputs.aspect_ratio }}" = "16:9" ]; then
             npx remotion render src/index.ts FMSVideoWide build/raw-video.mp4 --codec h264 --pixel-format yuv420p
           else
@@ -96,7 +97,7 @@ jobs:
           else
             test "$WIDTH" = "1080" && test "$HEIGHT" = "1920"
           fi
-          WIDTH="$WIDTH" HEIGHT="$HEIGHT" CODEC="$CODEC" PIXFMT="$PIXFMT" DURATION="$DURATION" python - <<'PY'
+          WIDTH="$WIDTH" HEIGHT="$HEIGHT" CODEC="$CODEC" PIXFMT="$PIXFMT" DURATION="$DURATION" ASPECT_RATIO="${{ inputs.aspect_ratio }}" python - <<'PY'
           import json, os
           report = {
               "status": "passed",
@@ -105,7 +106,7 @@ jobs:
               "video_codec": os.environ["CODEC"],
               "pixel_format": os.environ["PIXFMT"],
               "duration_seconds": float(os.environ["DURATION"]),
-              "aspect_ratio": "${{ inputs.aspect_ratio }}"
+              "aspect_ratio": os.environ["ASPECT_RATIO"]
           }
           with open("build/delivery/qa-report.json", "w", encoding="utf-8") as f:
               json.dump(report, f, ensure_ascii=False, indent=2)
