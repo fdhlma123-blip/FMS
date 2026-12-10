@@ -13,7 +13,7 @@ export const theme = {
     grid: "rgba(139,124,255,0.13)"
   },
   fonts: {
-    arabic: "Cairo, 'IBM Plex Sans Arabic', Tahoma, sans-serif",
+    arabic: "'Cairo', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, sans-serif",
     latin: "Inter, Arial, sans-serif"
   },
   radius: 28,
