@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+public/audio/
+public/generated/
+*.log
+.DS_Store
